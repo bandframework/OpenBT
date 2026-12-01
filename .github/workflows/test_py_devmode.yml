@@ -20,7 +20,7 @@ jobs:
   test_dev_mode:
     strategy:
       matrix:
-        os: [macos-26, ubuntu-24.04]
+        os: [macos-26, ubuntu-26.04]
         mpi_impl: ["openmpi", "mpich"]
     runs-on: ${{ matrix.os }}
     steps:
