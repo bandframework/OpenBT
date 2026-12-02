@@ -103,8 +103,8 @@ jobs:
     - name: Set MPICH env vars
       if: ${{ matrix.mpi_impl }} == "mpich"
       run: |
-        echo "UCX_TLS=tcp,self,sm" >> "$GITHUB_OUTPUT"
-        echo "UCX_NET_DEVICES=lo" >> "$GITHUB_OUTPUT"
+        echo "UCX_TLS=tcp,self,sm" >> "$GITHUB_ENV"
+        echo "UCX_NET_DEVICES=lo" >> "$GITHUB_ENV"
 
     ##-- Run full test suite
     - name: Run full OpenBT test suite
