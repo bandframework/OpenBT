@@ -61,23 +61,6 @@ jobs:
              ubuntu-22.04, ubuntu-24.04, ubuntu-26.04]
         mpi_impl: ["openmpi", "mpich"]
         python-version: ["3.10", "3.11", "3.12", "3.13", "3.14"]
-        exclude:
-          # MPICH+Ubuntu24.04 tests presently fail because they detect only one
-          # MPI process instead of two.  I suspect that this is related to using
-          # an mpirun that is not associated with the MPI used to build the
-          # CLTs.  Note that Meson failed as expected when I didn't install any
-          # MPI implementation, which suggests that there isn't a default
-          # installation.  Unfortunately paths to mpirun and mpicxx don't offer
-          # much insight into what is found or if there are crossed
-          # installations.
-          #
-          # Next testing steps would be to build a minimal MPI program and see
-          # if I can reproduce the issue.
-          #
-          # TODO: The C++ CLTs action successfully runs with this setup.  Note
-          # that it doesn't load libmpich-dev.
-          - os: ubuntu-24.04
-            mpi_impl: "mpich"
 
     steps:
     ##-- Setup Testing Environment
