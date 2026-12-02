@@ -47,6 +47,8 @@ jobs:
     ##-- Run full test suite
     - name: Run full OpenBT test suite
       run: |
+        which mpicxx || echo "Cannot find the MPI installation"
+        mpicxx -show || echo "Cannot check the MPI wrapper specification"
         pushd $PKG_ROOT
         python -m pip install -v -e .
         popd
