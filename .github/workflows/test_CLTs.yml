@@ -32,12 +32,6 @@ jobs:
       uses: mpi4py/setup-mpi@v1
       with:
         mpi: ${{ matrix.mpi_impl }}
-    - name: Set up Python
-      uses: actions/setup-python@v7
-      with:
-        python-version: "3.14"
-    - name: Install Meson build system
-      run: $CLONE_PATH/.github/workflows/install_meson.sh ${{ github.workspace }} ${{ runner.os }}
 
     # MPICH usage can fail due to UCX issues:
     #   https://github.com/underworldcode/underworld3/issues/461
@@ -46,6 +40,13 @@ jobs:
       run: |
         echo "UCX_TLS=tcp,self,sm" >> "$GITHUB_ENV"
         echo "UCX_NET_DEVICES=lo" >> "$GITHUB_ENV"
+
+    - name: Set up Python
+      uses: actions/setup-python@v7
+      with:
+        python-version: "3.14"
+    - name: Install Meson build system
+      run: $CLONE_PATH/.github/workflows/install_meson.sh ${{ github.workspace }} ${{ runner.os }}
 
     ##-- Build CLTs from Scratch, Install, & Test
     - name: Build OpenBT C++ CLTs & Library

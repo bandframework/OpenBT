@@ -70,6 +70,13 @@ jobs:
       uses: mpi4py/setup-mpi@v1
       with:
         mpi: ${{ matrix.mpi_impl }}
+    # MPICH usage can fail due to UCX issues:
+    #   https://github.com/underworldcode/underworld3/issues/461
+    - name: Set MPICH env vars
+      if: ${{ matrix.mpi_impl == 'mpich' }}
+      run: |
+        echo "UCX_TLS=tcp,self,sm" >> "$GITHUB_ENV"
+        echo "UCX_NET_DEVICES=lo" >> "$GITHUB_ENV"
     - name: Set up Python ${{ matrix.python-version }}
       uses: actions/setup-python@v7
       with:
@@ -80,14 +87,6 @@ jobs:
       with:
         name: OpenBT-distribution
         path: ${{ env.PKG_ROOT }}/dist
-
-    # MPICH usage can fail due to UCX issues:
-    #   https://github.com/underworldcode/underworld3/issues/461
-    - name: Set MPICH env vars
-      if: ${{ matrix.mpi_impl == 'mpich' }}
-      run: |
-        echo "UCX_TLS=tcp,self,sm" >> "$GITHUB_ENV"
-        echo "UCX_NET_DEVICES=lo" >> "$GITHUB_ENV"
 
     ##-- Run full test suite
     - name: Run full OpenBT test suite
