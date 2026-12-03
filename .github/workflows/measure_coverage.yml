@@ -23,9 +23,9 @@ jobs:
     - name: Checkout OpenBT
       uses: actions/checkout@v7
     - name: Install Open MPI
-      run: |
-        sudo apt-get update
-        sudo apt-get -y install openmpi-bin libopenmpi-dev
+      uses: mpi4py/setup-mpi@v1
+      with:
+        mpi: 'openmpi'
     - name: Set up Python
       uses: actions/setup-python@v7
       with:
@@ -36,6 +36,8 @@ jobs:
     ##-- Run full test suite with coverage
     - name: Measure coverage-by-line
       run: |
+        which mpicxx || echo "Cannot find the MPI installation"
+        mpicxx -show || echo "Cannot check the MPI wrapper specification"
         pushd $PKG_ROOT
         COVERAGE_FILE=$COV_RAW COVERAGE_HTML=$COV_HTML COVERAGE_XML=$COV_XML tox -r -e coverage,report
         popd

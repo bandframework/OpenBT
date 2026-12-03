@@ -20,7 +20,7 @@ jobs:
   test_CLTs:
     strategy:
       matrix:
-        os: [macos-15, macos-26, macos-26-intel,
+        os: [macos-15, macos-26,
              ubuntu-22.04, ubuntu-24.04, ubuntu-26.04]
         mpi_impl: ["openmpi", "mpich"]
     runs-on: ${{ matrix.os }}
@@ -29,27 +29,18 @@ jobs:
     - name: Checkout OpenBT
       uses: actions/checkout@v7
     - name: Install ${{ matrix.mpi_impl }}
+      uses: mpi4py/setup-mpi@v1
+      with:
+        mpi: ${{ matrix.mpi_impl }}
+
+    # MPICH usage can fail due to UCX issues:
+    #   https://github.com/underworldcode/underworld3/issues/461
+    - name: Set MPICH env vars
+      if: ${{ matrix.mpi_impl == 'mpich' }}
       run: |
-        if   [ "${{ runner.os }}" = "Linux" ]; then
-           sudo apt-get update
-           if   [ "${{ matrix.mpi_impl }}" = "openmpi" ]; then
-              sudo apt-get -y install openmpi-bin libopenmpi-dev
-           elif [ "${{ matrix.mpi_impl }}" = "mpich" ]; then
-              sudo apt-get -y install mpich
-           else
-              echo "Cannot install ${{ matrix.mpi_impl }} for Linux"
-              exit 1
-           fi
-        elif [ "${{ runner.os }}" = "macOS" ]; then
-           if   [ "${{ matrix.mpi_impl }}" = "openmpi" ]; then
-              brew install open-mpi
-           elif [ "${{ matrix.mpi_impl }}" = "mpich" ]; then
-              brew install mpich
-           else
-              echo "Cannot install ${{ matrix.mpi_impl }} for macOS"
-              exit 1
-           fi
-        fi
+        echo "UCX_TLS=tcp,self,sm" >> "$GITHUB_ENV"
+        echo "UCX_NET_DEVICES=lo" >> "$GITHUB_ENV"
+
     - name: Set up Python
       uses: actions/setup-python@v7
       with:
@@ -60,6 +51,10 @@ jobs:
     ##-- Build CLTs from Scratch, Install, & Test
     - name: Build OpenBT C++ CLTs & Library
       run: |
+        which mpicxx || echo "Cannot find the MPI installation"
+        mpicxx -show || echo "Cannot check the MPI wrapper specification"
+        echo $UCX_TLS
+        echo $UCX_NET_DEVICES
         $CLONE_PATH/tools/build_openbt_clt.sh $INSTALL_PATH --debug
         echo " "
         if   [ "${{ runner.os }}" = "macOS" ]; then
