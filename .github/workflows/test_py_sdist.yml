@@ -70,8 +70,7 @@ jobs:
       uses: mpi4py/setup-mpi@v1
       with:
         mpi: ${{ matrix.mpi_impl }}
-    # MPICH usage can fail due to UCX issues:
-    #   https://github.com/underworldcode/underworld3/issues/461
+    # MPICH usage can fail due to UCX issues (Issue #80)
     - name: Set MPICH env vars
       if: ${{ matrix.mpi_impl == 'mpich' }}
       run: |

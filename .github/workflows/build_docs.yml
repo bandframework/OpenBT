@@ -37,6 +37,7 @@ jobs:
     # suite.
     - name: Install LaTeX
       run: |
+        sudo apt-get update
         sudo apt-get -y install texlive-fonts-recommended texlive-latex-recommended texlive-latex-extra latexmk
 
     - name: Setup Python dependencies
