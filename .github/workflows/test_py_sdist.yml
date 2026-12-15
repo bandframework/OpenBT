@@ -19,6 +19,8 @@ on:
 # actions already running due to activities on main.  Instead temporarily pause
 # new actions triggered by activities on main while actions from a previous
 # activity on main are running.
+# TODO: Remove this useless comment immediately after this branch is merged,
+# push the branch to GH, and merge via PR to test behavior on main.
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
